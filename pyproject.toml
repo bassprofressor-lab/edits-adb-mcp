@@ -1,0 +1,27 @@
+[project]
+name = "edits-adb-mcp"
+version = "0.1.0"
+description = "Unofficial MCP server: let Claude edit videos in Meta's Edits app (BlueStacks or Android phone) over ADB - without ever publishing."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.10,<2",
+    "pillow>=10",
+]
+keywords = ["mcp", "adb", "android", "bluestacks", "video", "reels", "edits"]
+
+[project.urls]
+Homepage = "https://github.com/bassprofressor-lab/edits-adb-mcp"
+Issues = "https://github.com/bassprofressor-lab/edits-adb-mcp/issues"
+
+[project.scripts]
+edits-adb-mcp = "edits_adb_mcp.server:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/edits_adb_mcp"]
