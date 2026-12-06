@@ -39,14 +39,37 @@ Veröffentlichen bleibt deine Entscheidung und dein Fingertipp.
      *Einstellungen → Erweitert* die Option **Android Debug Bridge (ADB)** einschalten.
    - **Android-Handy**: *Entwickleroptionen → USB-Debugging* einschalten, per USB verbinden und die
      Rückfrage am Handy bestätigen. Dafür brauchst du die [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
-2. **[uv](https://docs.astral.sh/uv/)** (empfohlen) oder Python ≥ 3.10.
+2. Nur für die Installation mit uv: **[uv](https://docs.astral.sh/uv/)**. Für den Windows-Installer brauchst
+   du weder uv noch Python.
 
 `adb` findet der Server selbst: Er nimmt das `HD-Adb.exe` von BlueStacks, sonst `adb` aus dem PATH oder dem
 Android SDK. Auch den ADB-Port von BlueStacks sucht er selbst.
 
-## Einrichten
+## Installieren
 
-### Claude Desktop
+### Windows: Installer für Claude Desktop (ohne Python)
+
+1. Auf der [Release-Seite](https://github.com/bassprofressor-lab/edits-adb-mcp/releases/latest) die Datei
+   `edits-adb-mcp-<version>-windows-x64.mcpb` herunterladen.
+2. Doppelklicken: Claude Desktop öffnet den Installationsdialog, dort auf **Installieren** klicken.
+   Alternativ in Claude Desktop unter *Einstellungen → Erweiterungen* die Datei hineinziehen.
+3. Fertig. Optional lassen sich in den Einstellungen der Erweiterung der Exportordner, das ADB-Gerät und der
+   Pfad zu `adb.exe` festlegen. Normalerweise findet der Server alles selbst.
+
+### Windows: Claude Code und andere MCP-Clients (ohne Python)
+
+`edits-adb-mcp-<version>-windows-x64.exe` von der Release-Seite an einen festen Ort legen, z. B. `C:\Tools\`:
+
+```powershell
+claude mcp add edits -- C:\Tools\edits-adb-mcp-0.1.0-windows-x64.exe
+```
+
+**Hinweis:** Die Dateien sind nicht signiert. Windows SmartScreen kann beim ersten Start der EXE warnen
+(*Weitere Informationen → Trotzdem ausführen*). Die Prüfsummen stehen in `SHA256SUMS.txt` beim Release.
+
+### Mit uv (Windows, macOS, Linux)
+
+#### Claude Desktop
 
 In `claude_desktop_config.json` eintragen. Unter Windows liegt die Datei in
 `%APPDATA%\Claude\claude_desktop_config.json`, unter macOS in
@@ -67,13 +90,15 @@ Für einen lokalen Ordner statt GitHub schreibst du den Pfad hinter `--from`, z.
 `"C:\\Users\\du\\edits-adb-mcp"`. Findet Claude Desktop `uvx` nicht, gib den vollen Pfad an, z. B.
 `C:\\Users\\du\\.local\\bin\\uvx.exe`. Danach Claude Desktop neu starten.
 
-### Claude Code
+#### Claude Code
 
 ```powershell
 claude mcp add edits -- uvx --from git+https://github.com/bassprofressor-lab/edits-adb-mcp edits-adb-mcp
 ```
 
 ### Einstellungen (optional, als Umgebungsvariablen)
+
+Beim Installer für Claude Desktop stellst du das in den Einstellungen der Erweiterung ein.
 
 | Variable | Wofür | Standard |
 |---|---|---|
@@ -140,6 +165,9 @@ kopiert das Video nach `~/Videos/Edits-MCP`.
 python tests/test_guard.py          # Offline-Tests für Sperre und Elementsuche
 python tests/smoke_test.py          # Live-Test gegen ein verbundenes Gerät (nur lesende Tools)
 ```
+
+Release bauen (Windows, braucht uv und Node.js): `python scripts/build_release.py` erzeugt in `dist/` die
+`.mcpb`-Erweiterung, die eigenständige `.exe` und `SHA256SUMS.txt`.
 
 ## Lizenz
 

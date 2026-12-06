@@ -38,11 +38,18 @@ class AdbError(RuntimeError):
     """An adb call failed; the message is meant for the model and the user."""
 
 
+def setting(name: str) -> str:
+    """An EDITS_* setting from the environment; empty if unset or an unfilled ${...} placeholder
+    (Claude Desktop extensions may pass optional settings the user left empty that way)."""
+    value = os.environ.get(name, "").strip()
+    return "" if value.startswith("${") else value
+
+
 # --------------------------------------------------------------------------- adb discovery
 
 def _adb_candidates():
-    if os.environ.get("EDITS_ADB"):
-        yield os.environ["EDITS_ADB"]
+    if setting("EDITS_ADB"):
+        yield setting("EDITS_ADB")
         return
     if os.name == "nt":
         bases = {os.environ.get("ProgramW6432", r"C:\Program Files"), os.environ.get("ProgramFiles", r"C:\Program Files")}
@@ -63,8 +70,8 @@ def find_adb() -> str:
     for path in _adb_candidates():
         if path and os.path.isfile(path):
             return path
-    if os.environ.get("EDITS_ADB"):
-        raise AdbError(f"EDITS_ADB points to {os.environ['EDITS_ADB']!r}, which does not exist.")
+    if setting("EDITS_ADB"):
+        raise AdbError(f"EDITS_ADB points to {setting('EDITS_ADB')!r}, which does not exist.")
     raise AdbError("adb not found. Install BlueStacks or Android platform-tools, or set EDITS_ADB to the adb executable.")
 
 
@@ -230,7 +237,7 @@ class Device:
         return self.serial
 
     def _pick(self, devices: list[str]) -> str:
-        wanted = os.environ.get("EDITS_SERIAL", "").strip()
+        wanted = setting("EDITS_SERIAL")
         if wanted:
             if wanted not in devices and ":" in wanted:
                 self.run("connect", wanted, with_serial=False, timeout=10, check=False)

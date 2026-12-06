@@ -1,0 +1,83 @@
+{
+  "manifest_version": "0.3",
+  "name": "edits-adb-mcp",
+  "display_name": "Edits via ADB (unofficial)",
+  "version": "0.0.0",
+  "description": "Let Claude edit videos in Meta's Edits app on BlueStacks or an Android phone over ADB. Never publishes.",
+  "long_description": "Claude reads the Edits screen, taps, swipes and types through ADB, puts your clips into the device gallery, exports the finished reel with Download and copies it to your PC.\n\n**It never publishes.** On the share screen only Download and Close work; Instagram, Facebook, Send and More are refused.\n\nNeeds Edits installed in BlueStacks (turn on Settings > Advanced > Android Debug Bridge) or on an Android phone with USB debugging. Unofficial project, not affiliated with Meta.",
+  "author": {
+    "name": "bassprofressor-lab",
+    "url": "https://github.com/bassprofressor-lab"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bassprofressor-lab/edits-adb-mcp.git"
+  },
+  "homepage": "https://github.com/bassprofressor-lab/edits-adb-mcp",
+  "documentation": "https://github.com/bassprofressor-lab/edits-adb-mcp#readme",
+  "support": "https://github.com/bassprofressor-lab/edits-adb-mcp/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/edits-adb-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/edits-adb-mcp.exe",
+      "args": [],
+      "env": {
+        "EDITS_EXPORT_DIR": "${user_config.export_dir}",
+        "EDITS_SERIAL": "${user_config.serial}",
+        "EDITS_ADB": "${user_config.adb_path}"
+      }
+    }
+  },
+  "tools": [
+    {"name": "edits_status", "description": "Check the ADB connection, the device and the Edits version"},
+    {"name": "edits_start", "description": "Launch Edits"},
+    {"name": "edits_screen", "description": "List the labelled elements on screen with their coordinates"},
+    {"name": "edits_screenshot", "description": "Screenshot of the device screen, optionally cropped"},
+    {"name": "edits_wait_for", "description": "Wait until an element appears or disappears, e.g. a finished export"},
+    {"name": "edits_tap", "description": "Tap an element by its label"},
+    {"name": "edits_tap_xy", "description": "Tap a point in device pixels"},
+    {"name": "edits_swipe", "description": "Swipe or drag, e.g. timeline handles or text position"},
+    {"name": "edits_long_press_drag", "description": "Press and hold, then drag"},
+    {"name": "edits_press_key", "description": "Press back, home, enter, delete, tab or escape"},
+    {"name": "edits_type_text", "description": "Type plain ASCII text into the focused field"},
+    {"name": "edits_push_media", "description": "Copy videos, images or audio from the PC into the device gallery"},
+    {"name": "edits_list_exports", "description": "List videos Edits exported"},
+    {"name": "edits_pull_export", "description": "Copy an exported video to the PC"}
+  ],
+  "prompts": [
+    {
+      "name": "build_reel",
+      "description": "Build a reel in Edits step by step without publishing it",
+      "arguments": ["topic", "clips"],
+      "text": "Build a short reel in the Edits app about: ${arguments.topic}\nClips from my computer, if any (push them with edits_push_media first): ${arguments.clips}\nSteps: edits_status, edits_start, new project, pick the clips in the media picker, add a text overlay, add licence-free music, then export: Next, wait for the share screen, tap Download only, and copy the result with edits_pull_export. Check the screen after every step. Never publish, post or send anything; tell me where the file is when you are done."
+    }
+  ],
+  "keywords": ["edits", "reels", "video", "android", "bluestacks", "adb"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["win32"]
+  },
+  "user_config": {
+    "export_dir": {
+      "type": "directory",
+      "title": "Export folder",
+      "description": "Where exported videos are copied to on this PC.",
+      "default": "${HOME}/Videos/Edits-MCP",
+      "required": false
+    },
+    "serial": {
+      "type": "string",
+      "title": "ADB device (optional)",
+      "description": "Only needed if detection fails, e.g. 127.0.0.1:5555. Leave empty for automatic.",
+      "required": false
+    },
+    "adb_path": {
+      "type": "file",
+      "title": "adb.exe (optional)",
+      "description": "Only needed if neither BlueStacks' HD-Adb.exe nor adb from the Android platform-tools is found.",
+      "required": false
+    }
+  }
+}

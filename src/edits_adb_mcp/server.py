@@ -4,7 +4,6 @@ from __future__ import annotations
 import datetime as dt
 import functools
 import io
-import os
 import time
 from pathlib import Path
 from typing import Literal
@@ -16,7 +15,7 @@ from mcp.types import ToolAnnotations
 from PIL import Image as PILImage
 
 from .device import (PACKAGE, AdbError, Device, element_at, find, is_share_screen, norm,
-                     publish_block_reason)
+                     publish_block_reason, setting)
 
 INSTRUCTIONS = """\
 Controls Meta's Edits video editor (Android app com.instagram.basel) through ADB: in BlueStacks on a PC,
@@ -314,8 +313,8 @@ def edits_push_media(paths: list[str], device_dir: str = "/sdcard/Movies/EditsMC
 def _export_dir(destination_dir: str) -> Path:
     if destination_dir:
         return Path(destination_dir).expanduser()
-    if os.environ.get("EDITS_EXPORT_DIR"):
-        return Path(os.environ["EDITS_EXPORT_DIR"]).expanduser()
+    if setting("EDITS_EXPORT_DIR"):
+        return Path(setting("EDITS_EXPORT_DIR")).expanduser()
     return Path.home() / "Videos" / "Edits-MCP"
 
 

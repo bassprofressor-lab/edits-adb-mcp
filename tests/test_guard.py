@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from edits_adb_mcp.device import Element, element_at, find, is_share_screen, publish_block_reason  # noqa: E402
+from edits_adb_mcp.device import Element, element_at, find, is_share_screen, publish_block_reason, setting  # noqa: E402
 
 
 def el(label, x1, y1, x2, y2, clickable=True):
@@ -76,6 +76,16 @@ def test_find_prefers_exact_and_clickable():
     assert hits[0].clickable and hits[0].label == "Audio"
     assert find(EDITOR, "made with")[0].label.startswith("Text, Made with Claude")
     assert find(SHARE_SCREEN, "audio stummschalten")  # non-breaking space in the real label
+
+
+def test_setting_ignores_unfilled_placeholders():
+    import os
+    os.environ["EDITS_SERIAL"] = "${user_config.serial}"
+    assert setting("EDITS_SERIAL") == ""
+    os.environ["EDITS_SERIAL"] = " 127.0.0.1:5555 "
+    assert setting("EDITS_SERIAL") == "127.0.0.1:5555"
+    del os.environ["EDITS_SERIAL"]
+    assert setting("EDITS_SERIAL") == ""
 
 
 if __name__ == "__main__":
