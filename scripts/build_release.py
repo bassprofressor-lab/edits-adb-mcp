@@ -62,7 +62,8 @@ def main() -> None:
 
     # 3. Checksums
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (mcpb, exe_out))
-    (DIST / "SHA256SUMS.txt").write_text(sums, "utf-8")
+    # LF line endings, so that `sha256sum -c SHA256SUMS.txt` works
+    (DIST / "SHA256SUMS.txt").write_text(sums, "utf-8", newline="\n")
     print("\n" + sums)
 
 
