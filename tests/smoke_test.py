@@ -22,10 +22,12 @@ def text_of(result) -> str:
 
 
 async def main(args) -> int:
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     if args.command:
+        # Test the installed server as it is: no PYTHONPATH pointing at this checkout.
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         params = StdioServerParameters(command=args.command[0], args=args.command[1:], env=env, cwd=str(ROOT))
     else:
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
         params = StdioServerParameters(command=sys.executable, args=["-m", "edits_adb_mcp"], env=env, cwd=str(ROOT))
     failures = 0
     async with stdio_client(params) as (read, write):
